@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教師檢定模擬考系統</title>
+<style>
+  :root {
+    --primary:#1a5fa8;--primary-dark:#0d3d6e;--primary-light:#e8f0fb;
+    --accent:#e8a020;--success:#27ae60;--error:#e74c3c;
+    --gray:#6c757d;--light:#f5f7fa;--border:#dee2e6;--text:#212529;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Microsoft JhengHei','PingFang TC','微軟正黑體',sans-serif;
+    background:linear-gradient(135deg,#e8f0fb 0%,#f5f7fa 100%);min-height:100vh;color:var(--text);}
+  .page{display:none;} .page.active{display:block;}
+  .top-bar{background:linear-gradient(90deg,var(--primary-dark),var(--primary));color:white;
+    padding:12px 24px;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .top-bar .logo{font-size:1.2rem;font-weight:700;letter-spacing:1px;}
+  .top-bar .user-info{font-size:.9rem;opacity:.9;}
+  /* login */
+  .login-container{max-width:480px;margin:60px auto;background:white;border-radius:16px;
+    padding:40px;box-shadow:0 8px 32px rgba(0,0,0,.12);}
+  .login-header{text-align:center;margin-bottom:32px;}
+  .login-header .icon{font-size:3.5rem;margin-bottom:12px;}
+  .login-header h1{font-size:1.6rem;color:var(--primary-dark);margin-bottom:4px;}
+  .login-header p{color:var(--gray);font-size:.95rem;}
+  .form-group{margin-bottom:20px;}
+  .form-group label{display:block;font-weight:600;margin-bottom:8px;color:var(--primary-dark);}
+  .form-group input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:8px;
+    font-size:1rem;font-family:inherit;transition:border-color .2s;}
+  .form-group input:focus{outline:none;border-color:var(--primary);}
+  .btn{display:inline-block;padding:12px 28px;border:none;border-radius:8px;font-size:1rem;
+    font-family:inherit;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-primary{background:var(--primary);color:white;}
+  .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,95,168,.4);}
+  .btn-secondary{background:var(--light);color:var(--primary);border:2px solid var(--primary);}
+  .btn-secondary:hover{background:var(--primary-light);}
+  .btn-success{background:var(--success);color:white;}
+  .btn-success:hover{background:#219a52;}
+  /* subject selection */
+  .subject-container{max-width:820px;margin:0 auto;padding:32px 20px;}
+  .subject-header{text-align:center;margin-bottom:32px;}
+  .subject-header h2{font-size:1.6rem;color:var(--primary-dark);margin-bottom:8px;}
+  .subject-header p{color:var(--gray);}
+  .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .subject-card{background:white;border-radius:16px;padding:28px 24px;box-shadow:0 2px 16px rgba(0,0,0,.08);
+    cursor:pointer;transition:all .22s;border:3px solid transparent;text-align:center;}
+  .subject-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,.14);}
+  .subject-card.s0:hover,.subject-card.s0.sel{border-color:#1a5fa8;background:#f0f5ff;}
+  .subject-card.s1:hover,.subject-card.s1.sel{border-color:#27ae60;background:#f0faf3;}
+  .subject-card.s2:hover,.subject-card.s2.sel{border-color:#8e44ad;background:#f8f0ff;}
+  .subject-card.s3:hover,.subject-card.s3.sel{border-color:#e8a020;background:#fff8ee;}
+  .subject-card .s-icon{font-size:2.8rem;margin-bottom:12px;}
+  .subject-card h3{font-size:1.05rem;font-weight:700;margin-bottom:6px;}
+  .subject-card .s-count{font-size:.85rem;color:var(--gray);margin-bottom:4px;}
+  .subject-card .s-desc{font-size:.82rem;color:var(--gray);}
+  /* home */
+  .home-container{max-width:900px;margin:0 auto;padding:32px 20px;}
+  .welcome-banner{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;
+    border-radius:16px;padding:28px 32px;margin-bottom:28px;display:flex;
+    align-items:center;justify-content:space-between;}
+  .welcome-banner h2{font-size:1.5rem;margin-bottom:6px;}
+  .welcome-banner p{opacity:.9;font-size:.9rem;}
+  .welcome-banner .stats{text-align:right;}
+  .welcome-banner .stats .big-num{font-size:2.8rem;font-weight:700;}
+  .welcome-banner .stats .label{font-size:.8rem;opacity:.8;}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.07);
+    cursor:pointer;transition:all .2s;border:2px solid transparent;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12);border-color:var(--primary-light);}
+  .card .card-icon{font-size:2.2rem;margin-bottom:10px;}
+  .card h3{font-size:1.05rem;color:var(--primary-dark);margin-bottom:5px;}
+  .card p{font-size:.85rem;color:var(--gray);}
+  /* exam */
+  .exam-container{max-width:800px;margin:0 auto;padding:24px 20px;}
+  .exam-header{background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;
+    display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .progress-info{font-weight:600;color:var(--primary);}
+  .exam-subject-badge{font-size:.82rem;padding:4px 12px;border-radius:20px;font-weight:600;}
+  .timer-box{display:flex;align-items:center;gap:8px;background:var(--primary-light);
+    padding:8px 16px;border-radius:20px;font-weight:700;font-size:1.1rem;color:var(--primary-dark);}
+  .timer-box.warning{background:#fff3cd;color:#856404;}
+  .timer-box.danger{background:#f8d7da;color:#721c24;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+  .progress-bar{background:var(--border);height:6px;border-radius:3px;margin-bottom:18px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));
+    border-radius:3px;transition:width .3s;}
+  .question-card{background:white;border-radius:12px;padding:26px;
+    box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:18px;}
+  .question-subject{display:inline-block;background:var(--primary-light);color:var(--primary);
+    font-size:.78rem;font-weight:600;padding:3px 12px;border-radius:20px;margin-bottom:12px;}
+  .question-text{font-size:1.03rem;line-height:1.75;color:var(--text);margin-bottom:22px;font-weight:500;}
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .option-btn{display:flex;align-items:flex-start;gap:14px;padding:13px 16px;
+    border:2px solid var(--border);border-radius:10px;background:white;cursor:pointer;
+    font-size:.97rem;font-family:inherit;text-align:left;transition:all .15s;line-height:1.6;}
+  .option-btn:hover{border-color:var(--primary);background:var(--primary-light);}
+  .option-btn.selected{border-color:var(--primary);background:var(--primary-light);}
+  .option-btn.correct{border-color:var(--success);background:#d4edda;}
+  .option-btn.wrong{border-color:var(--error);background:#f8d7da;}
+  .option-letter{min-width:28px;height:28px;border-radius:50%;background:var(--primary-light);
+    color:var(--primary);font-weight:700;font-size:.88rem;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0;margin-top:1px;}
+  .option-btn.correct .option-letter{background:var(--success);color:white;}
+  .option-btn.wrong .option-letter{background:var(--error);color:white;}
+  .nav-buttons{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .question-dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;flex:1;}
+  .q-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:white;
+    cursor:pointer;font-size:.68rem;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .q-dot.answered{background:var(--primary);border-color:var(--primary);color:white;}
+  .q-dot.current{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,160,32,.3);}
+  .submit-section{text-align:center;margin-top:20px;}
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;
+    align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:white;border-radius:16px;padding:32px 28px;max-width:380px;width:90%;
+    text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);}
+  .modal-box .m-icon{font-size:2.5rem;margin-bottom:10px;}
+  .modal-box h3{font-size:1.15rem;color:var(--primary-dark);margin-bottom:8px;}
+  .modal-box p{font-size:.92rem;color:var(--gray);margin-bottom:22px;line-height:1.6;}
+  .modal-actions{display:flex;gap:10px;justify-content:center;}
+  .modal-actions .btn{min-width:110px;}
+  /* results */
+  .results-container{max-width:800px;margin:0 auto;padding:28px 20px;}
+  .score-card{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:white;
+    border-radius:16px;padding:32px;text-align:center;margin-bottom:22px;}
+  .score-circle{width:110px;height:110px;border-radius:50%;border:5px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;margin:0 auto 18px;}
+  .score-circle .num{font-size:2.2rem;font-weight:700;}
+  .score-circle .den{font-size:.85rem;opacity:.8;}
+  .score-card .pct{font-size:2.8rem;font-weight:700;margin-bottom:6px;}
+  .grade-label{display:inline-block;padding:5px 18px;border-radius:20px;
+    background:rgba(255,255,255,.2);font-size:.95rem;font-weight:600;margin-top:6px;}
+  .results-actions{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .results-actions .btn{flex:1;min-width:150px;}
+  .wrong-list{display:none;} .wrong-list.visible{display:block;}
+  .wrong-item{background:white;border-radius:12px;padding:18px;margin-bottom:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,.07);border-left:4px solid var(--error);}
+  .wrong-item .q-num{font-weight:700;color:var(--error);margin-bottom:5px;font-size:.88rem;}
+  .wrong-item .q-text{font-size:.96rem;margin-bottom:10px;line-height:1.6;}
+  .answer-row{display:flex;gap:14px;margin-bottom:9px;flex-wrap:wrap;}
+  .answer-badge{padding:3px 11px;border-radius:6px;font-size:.84rem;font-weight:600;}
+  .answer-badge.my-ans{background:#f8d7da;color:var(--error);}
+  .answer-badge.correct-ans{background:#d4edda;color:var(--success);}
+  .explanation{background:var(--light);border-radius:8px;padding:11px;font-size:.88rem;
+    color:#495057;line-height:1.6;border-left:3px solid var(--primary);}
+  /* history / leaderboard */
+  .history-container{max-width:820px;margin:0 auto;padding:28px 20px;}
+  .section-title{font-size:1.35rem;font-weight:700;color:var(--primary-dark);margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;}
+  .history-table{width:100%;border-collapse:collapse;background:white;border-radius:12px;
+    overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:28px;}
+  .history-table th{background:var(--primary);color:white;padding:13px 15px;text-align:left;font-size:.88rem;}
+  .history-table td{padding:11px 15px;border-bottom:1px solid var(--border);font-size:.88rem;}
+  .history-table tr:last-child td{border-bottom:none;}
+  .history-table tr:nth-child(even) td{background:var(--light);}
+  .score-pill{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:700;font-size:.83rem;}
+  .score-pill.high{background:#d4edda;color:var(--success);}
+  .score-pill.mid{background:#fff3cd;color:#856404;}
+  .score-pill.low{background:#f8d7da;color:var(--error);}
+  .empty-state{text-align:center;padding:44px;color:var(--gray);background:white;
+    border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .empty-state .icon{font-size:3rem;margin-bottom:10px;}
+  .rank-badge{display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:50%;font-weight:700;font-size:.88rem;}
+  .rank-1{background:#ffd700;color:#7b5800;} .rank-2{background:#c0c0c0;color:#444;}
+  .rank-3{background:#cd7f32;color:white;} .rank-other{background:var(--light);color:var(--gray);}
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+  .tab-btn{padding:8px 18px;border:2px solid var(--border);border-radius:8px;background:white;
+    cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:600;color:var(--gray);transition:all .15s;}
+  .tab-btn.active{border-color:var(--primary);background:var(--primary);color:white;}
+  .tab-btn:hover:not(.active){border-color:var(--primary);color:var(--primary);}
+  /* stat cards */
+  .stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+  .stat-card{background:white;border-radius:10px;padding:18px;text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .stat-card .stat-num{font-size:1.9rem;font-weight:700;}
+  .stat-card .stat-label{font-size:.82rem;color:var(--gray);margin-top:4px;}
+  @media(max-width:600px){
+    .subject-grid,.card-grid,.stat-cards{grid-template-columns:1fr;}
+    .welcome-banner{flex-direction:column;gap:14px;}
+    .results-actions{flex-direction:column;}
+    .answer-row{flex-direction:column;gap:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="logo">📚 教師檢定模擬考系統</div>
+  <div class="user-info" id="topUserInfo"></div>
+</div>
+
+<!-- LOGIN -->
+<div class="page active" id="loginPage">
+  <div class="login-container">
+    <div class="login-header">
+      <div class="icon">🎓</div>
+      <h1>歡迎使用模擬考系統</h1>
+      <p>請輸入您的班級與匿稱以開始作答</p>
+    </div>
+    <div class="form-group">
+      <label>班級</label>
+      <input type="text" id="classInput" placeholder="例如：甲班、112級..." maxlength="20">
+    </div>
+    <div class="form-group">
+      <label>匿稱（顯示於排行榜）</label>
+      <input type="text" id="nicknameInput" placeholder="例如：小明、Teacher01..." maxlength="20">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">進入系統 →</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page" id="homePage">
+  <div class="home-container">
+    <div class="welcome-banner">
+      <div>
+        <h2 id="welcomeText">歡迎！</h2>
+        <p>每次隨機出20題，限時20分鐘，選擇考科後開始作答</p>
+        <p style="margin-top:6px;opacity:.8;font-size:.85rem;">四科題庫：教育理念與實務・課程教學與評量・學習者發展與適性輔導・國語文能力測驗</p>
+      </div>
+      <div class="stats">
+        <div class="big-num" id="totalAttempts">0</div>
+        <div class="label">累計作答次數</div>
+      </div>
+    </div>
+    <div class="card-grid">
+      <div class="card" onclick="showSubjectSelect()"><div class="card-icon">✏️</div><h3>開始模擬考試</h3><p>選擇考科，隨機抽取20題</p></div>
+      <div class="card" onclick="showHistory()"><div class="card-icon">📊</div><h3>我的作答紀錄</h3><p>查看歷次成績與答題詳情</p></div>
+      <div class="card" onclick="showLeaderboard()"><div class="card-icon">🏆</div><h3>各科排行榜</h3><p>四個考科的答對率排名</p></div>
+      <div class="card" onclick="changeUser()"><div class="card-icon">👤</div><h3>切換使用者</h3><p>更換班級或匿稱</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUBJECT SELECT -->
+<div class="page" id="subjectPage">
+  <div class="subject-container">
+    <div class="subject-header">
+      <h2>請選擇考科</h2>
+      <p>選定後將從該考科題庫隨機抽取 20 題，計時 20 分鐘</p>
+    </div>
+    <div class="subject-grid">
+      <div class="subject-card s0" onclick="startExam(0)">
+        <div class="s-icon">📖</div>
+        <h3>教育理念與實務</h3>
+        <div class="s-count" id="cnt0">題庫載入中...</div>
+        <div class="s-desc">教育哲學・課程理論・教師倫理</div>
+      </div>
+      <div class="subject-card s1" onclick="startExam(1)">
+        <div class="s-icon">🧒</div>
+        <h3>課程教學與評量</h3>
+        <div class="s-count" id="cnt1">題庫載入中...</div>
+        <div class="s-desc">幼兒教育・課程設計・教學評量</div>
+      </div>
+      <div class="subject-card s2" onclick="startExam(2)">
+        <div class="s-icon">🧠</div>
+        <h3>學習者發展與適性輔導</h3>
+        <div class="s-count" id="cnt2">題庫載入中...</div>
+        <div class="s-desc">認知發展・輔導策略・特殊教育</div>
+      </div>
+      <div class="subject-card s3" onclick="startExam(3)">
+        <div class="s-icon">📝</div>
+        <h3>國語文能力測驗</h3>
+        <div class="s-count" id="cnt3">題庫載入中...</div>
+        <div class="s-desc">詞義・修辭・古典文學・閱讀理解</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-secondary" onclick="showPage('homePage')">← 返回首頁</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXAM -->
+<div class="page" id="examPage">
+  <div class="exam-container">
+    <div class="exam-header">
+      <div>
+        <div class="progress-info" id="progressInfo">第 1 題 / 共 20 題</div>
+        <span class="exam-subject-badge" id="examSubjectBadge" style="background:var(--primary-light);color:var(--primary)"></span>
+      </div>
+      <div class="timer-box" id="timerBox">⏱ <span id="timerDisplay">20:00</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+    <div class="question-card">
+      <span class="question-subject" id="qSubject"></span>
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+    </div>
+    <div class="question-dots" id="questionDots"></div>
+    <div class="nav-buttons" style="margin-top:14px;">
+      <button class="btn btn-secondary" id="prevBtn" onclick="goQ(-1)">← 上一題</button>
+      <button class="btn btn-secondary" id="nextBtn" onclick="goQ(1)">下一題 →</button>
+    </div>
+    <div class="submit-section">
+      <button class="btn btn-success" style="min-width:200px" onclick="confirmSubmit()">📤 提交答案</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提交確認 Modal -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <div class="m-icon">📤</div>
+    <h3>確認提交答案</h3>
+    <p id="submitModalMsg">確定要提交嗎？</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn btn-success" onclick="doSubmit()">確認提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- 時間到 Modal -->
+<div class="modal-overlay" id="timeupModal">
+  <div class="modal-box">
+    <div class="m-icon">⏰</div>
+    <h3>時間到！</h3>
+    <p>作答時間已結束，系統將自動提交您的答案。</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="doSubmit()">查看成績</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="page" id="resultsPage">
+  <div class="results-container">
+    <div class="score-card">
+      <div class="score-circle"><div class="num" id="scoreNum"></div><div class="den">/ 20</div></div>
+      <div class="pct" id="scorePct"></div>
+      <div id="gradeLabel" class="grade-label"></div>
+      <div id="resultSubjectLabel" style="margin-top:10px;opacity:.85;font-size:.9rem;"></div>
+    </div>
+    <div class="results-actions">
+      <button class="btn btn-primary" onclick="showWrongAnswers()">❌ 查看錯誤題目與解析</button>
+      <button class="btn btn-secondary" onclick="showSubjectSelect()">🔄 再考一次</button>
+      <button class="btn btn-secondary" onclick="showHistory()">📊 查看紀錄</button>
+      <button class="btn btn-secondary" onclick="showPage('homePage')">🏠 回首頁</button>
+    </div>
+    <div class="wrong-list" id="wrongList"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="historyPage">
+  <div class="history-container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <div class="section-title">📊 我的作答紀錄</div>
+      <button class="btn btn-secondary" onclick="showPage('homePage')">← 返回</button>
+    </div>
+    <div class="tabs" id="historyTabs"></div>
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="leaderboardPage">
+  <div class="history-container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <div class="section-title">🏆 各科排行榜</div>
+      <button class="btn btn-secondary" onclick="showPage('homePage')">← 返回</button>
+    </div>
+    <div class="tabs" id="lbTabs"></div>
+    <div id="leaderboardContent"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+//  QUESTION BANK
+// =====================================================================
+const SUBJECTS = ['教育理念與實務','課程教學與評量','學習者發展與適性輔導','國語文能力測驗'];
+
+const QUESTIONS = [
+// ======================================================================
+// 教育理念與實務
+// ======================================================================
+{id:1,s:0,year:'109',q:'皮亞傑（Piaget）認知發展論中，「物體恆存」概念的建立，主要發生在哪個階段？',
+ opts:['感覺動作期（0-2歲）','前運思期（2-7歲）','具體運思期（7-11歲）','形式運思期（12歲以上）'],ans:'A',
+ exp:'感覺動作期末期（約8-12個月）嬰兒開始發展「物體恆存」概念，了解物體不因眼不見而消失。'},
+{id:2,s:0,year:'109',q:'下列何者屬於「內在動機（Intrinsic Motivation）」的具體表現？',
+ opts:['為了獲得獎賞而努力讀書','為了避免懲罰而完成作業','因好奇心驅使而主動探索學習內容','為了達到父母的期望而努力'],ans:'C',
+ exp:'內在動機指個體因自身的好奇心、興趣或自我實現需求而產生的學習動力，不依賴外在獎懲。'},
+{id:3,s:0,year:'109',q:'依照迦納（Gardner）的多元智能理論，擅長運用身體來解決問題或展現作品的能力屬於？',
+ opts:['語文智能','空間智能','肢體－動覺智能','人際智能'],ans:'C',
+ exp:'迦納多元智能之「肢體－動覺智能」：指靈巧運用身體來表達自我或創造產品的能力，如運動員、舞蹈家。'},
+{id:4,s:0,year:'109',q:'科爾伯格（Kohlberg）道德發展論「後習俗道德期」的核心特徵為何？',
+ opts:['以避免懲罰為行為準則','以服從社會規範與法律為原則','以社會契約精神及普遍倫理原則為依據','以獲得外在獎賞作為行為動力'],ans:'C',
+ exp:'後習俗道德期（第五、六階段）：個體能超越現行規則，依據社會契約、民主原則及普遍倫理原則做判斷。'},
+{id:5,s:0,year:'109',q:'特納（Turner）社會流動理論中，「水平流動」是指？',
+ opts:['個人從較低社會階層向上提升','個人從較高社會階層向下移動','個人在相同社會階層間的橫向移動','親子兩代之間的社會地位差異'],ans:'C',
+ exp:'水平流動（Horizontal Mobility）：在相同社會階層之間的流動，例如換工作但薪資相近；垂直流動才是跨階層升降。'},
+{id:6,s:0,year:'109',q:'布迪厄（Bourdieu）的「具體化文化資本（Embodied Cultural Capital）」最佳例子為何？',
+ opts:['擁有大學文憑','收藏名畫與書籍','鋼琴演奏技巧與書寫素養','繼承的財富與土地'],ans:'C',
+ exp:'具體化文化資本是透過個人長期學習、內化於身體的技能、習慣與品味，如演奏技巧、語言能力、禮儀舉止。'},
+{id:7,s:0,year:'109',q:'建構主義（Constructivism）學習觀最強調的核心理念為何？',
+ opts:['學習者是被動接受知識的容器','學習者主動建構對知識的意義理解','知識存在客觀真理，學習即是複製','教師主導一切學習活動'],ans:'B',
+ exp:'建構主義強調學習者在學習過程中是主動的，透過與環境互動、反思和解決問題，主動建構個人的知識意義。'},
+{id:8,s:0,year:'109',q:'學校文化六大內涵中，代表師生共同遵守的行為準則與規範的是？',
+ opts:['行政文化','學生文化','器材文化','規範文化'],ans:'D',
+ exp:'學校文化六大內涵：行政文化、老師文化、學生文化、校風文化、器材文化、規範文化。規範文化指校內成員共同遵循的行為準則。'},
+{id:9,s:0,year:'110',q:'永恆主義（Perennialism）教育哲學最核心的主張是？',
+ opts:['課程應以社會需求為主要設計依據','強調理性、永恆真理與古典名著的傳承','以學生個人興趣與經驗為核心','重視社會批判與解放意識的培育'],ans:'B',
+ exp:'永恆主義強調人類理性能力的培育與永恆真理的傳承，課程以古典名著（Great Books）和永恆知識為主。'},
+{id:10,s:0,year:'110',q:'精粹主義（Essentialism）教育哲學最強調的是？',
+ opts:['學生中心的探索學習','傳遞社會文化中最精要、核心的知識','批判性思考與社會改革','透過宗教信仰建立道德品格'],ans:'B',
+ exp:'精粹主義強調透過嚴格、系統化的課程傳遞社會文化的精粹知識，重視基本學科能力的培育。'},
+{id:11,s:0,year:'110',q:'教師在教學現場針對實際問題進行系統性反思與改進，此種研究方式稱為？',
+ opts:['實驗研究法','調查研究法','行動研究（Action Research）','個案研究法'],ans:'C',
+ exp:'行動研究是教師在教學實踐中主動發現問題、擬定解決方案、實施並評估的循環研究歷程，強調教師即研究者。'},
+{id:12,s:0,year:'110',q:'批判教育學（Critical Pedagogy）的最主要倡導者為？',
+ opts:['杜威（Dewey）','皮亞傑（Piaget）','弗雷勒（Freire）','班都拉（Bandura）'],ans:'C',
+ exp:'保羅・弗雷勒（Paulo Freire）在《受壓迫者教育學》中主張教育應培養批判意識，協助弱勢族群認識並改變社會不平等結構。'},
+{id:13,s:0,year:'110',q:'實用主義（Pragmatism）教育哲學最強調的學習方式為？',
+ opts:['背誦古典文本','做中學（Learning by Doing）','系統化直接教學','強調宗教道德培育'],ans:'B',
+ exp:'杜威（Dewey）的實用主義強調教育即生活，學習應透過實際行動與體驗（做中學），解決真實生活問題。'},
+{id:14,s:0,year:'111',q:'「潛在課程（Hidden Curriculum）」的定義為何？',
+ opts:['學校未公開的補充教材','學生從學校環境、師生互動中隱性習得的價值觀與規範','教師私下給優秀學生的課程','學生在家自學的內容'],ans:'B',
+ exp:'潛在課程是學生在正式課程以外，透過學校環境、制度、師生互動等隱性方式習得的態度、價值觀與行為規範。'},
+{id:15,s:0,year:'111',q:'「形成性評量（Formative Assessment）」的最主要目的為？',
+ opts:['在學期末決定學生最終成績','在學習過程中提供即時回饋，改善學習','用於篩選資優學生','測量學生的先備知識基準'],ans:'B',
+ exp:'形成性評量在教學歷程中持續進行，目的是即時監控學習進度、提供回饋，幫助師生調整教學與學習策略。'},
+{id:16,s:0,year:'111',q:'「差異化教學（Differentiated Instruction）」的核心精神為何？',
+ opts:['統一教學內容與評量標準','根據學生不同學習需求調整教學策略','降低課程難度以配合最弱勢學生','完全由學生主導學習方向'],ans:'B',
+ exp:'差異化教學是指教師依據學生的學習準備度、興趣及學習風格，彈性調整教學內容、過程、成果及學習環境。'},
+{id:17,s:0,year:'111',q:'彼得斯（Peters）提出的教育三準則，下列何者不在其中？',
+ opts:['合價值性（教育內容必須有內在價值）','合認知性（必須涉及知識理解）','合自願性（受教者在自願情形下進行）','合市場性（符合勞動市場需求）'],ans:'D',
+ exp:'Peters教育三準則：合價值性、合認知性、合自願性。「合市場性」並非Peters提出的準則。'},
+{id:18,s:0,year:'111',q:'功效主義（Utilitarianism）在教育上最重視的是？',
+ opts:['培養個人的道德美德','追求最大多數人的最大幸福','強調知識的永恆性','以宗教信仰為教育基礎'],ans:'B',
+ exp:'功效主義（邊沁Bentham、彌爾Mill）以產生「最大多數人最大幸福」為道德判斷標準，教育應著重有用的知識和技能。'},
+{id:19,s:0,year:'111',q:'吉利根（Gilligan）「關懷倫理學」批評科爾伯格道德理論，認為其最主要的缺失為何？',
+ opts:['忽略認知發展的重要性','以男性樣本為主，忽略女性以關懷和關係為核心的道德觀','沒有考量文化差異','缺乏對宗教道德的討論'],ans:'B',
+ exp:'Gilligan認為Kohlberg的道德理論以男性為樣本，忽略了女性以關懷、關係和責任為核心的道德發展路徑，提出「關懷倫理學」作為補充。'},
+{id:20,s:0,year:'112',q:'弗雷勒（Freire）用哪個比喻批評傳統教育，認為教師像存款者、學生像帳戶？',
+ opts:['工廠教育（Factory Education）','花園教育（Garden Education）','儲金教育（Banking Education）','鏡子教育（Mirror Education）'],ans:'C',
+ exp:'弗雷勒在《受壓迫者教育學》中以「儲金教育」比喻傳統教育：教師將知識存入學生帳戶，學生是被動的容器，缺乏批判意識。'},
+{id:21,s:0,year:'112',q:'「社會再製（Social Reproduction）」理論主要指的是？',
+ opts:['教育幫助弱勢學生突破階級限制','教育複製並維持原有的社會不平等結構','社會透過法律制度保障教育平等','學校課程隨社會變遷持續更新'],ans:'B',
+ exp:'社會再製理論（鮑爾斯、金提斯等）指出教育體制傾向複製現有社會階級結構，不平等的文化資本在教育場域中被再生產。'},
+{id:22,s:0,year:'112',q:'「多元文化教育（Multicultural Education）」最核心的目標為？',
+ opts:['讓少數族群完全融入主流文化','尊重並肯定文化多樣性，促進教育公平與機會均等','以主流文化課程取代少數族群文化','僅在特定節日介紹少數族群文化'],ans:'B',
+ exp:'多元文化教育（Banks）核心目標：在課程、教學與學校環境中融入多元觀點，尊重各族群文化，促進所有學生的公平學習機會。'},
+{id:23,s:0,year:'112',q:'布魯納（Bruner）「螺旋式課程（Spiral Curriculum）」的核心概念為何？',
+ opts:['課程按學科難易度線性排列，逐年加深','同一主題隨學生認知發展，由簡入繁反覆出現','課程以學生興趣為核心，無固定順序','課程由國家統一制訂，教師照本宣科'],ans:'B',
+ exp:'布魯納螺旋式課程：將相同主題依學生認知發展水準，由簡單到複雜、由具體到抽象，在不同年級反覆出現，加深加廣。'},
+{id:24,s:0,year:'113',q:'泰勒（Tyler）課程設計理論四個基本問題，第一個問題是？',
+ opts:['如何有效組織這些教育經驗？','學校應達成哪些教育目標？','可以提供哪些教育經驗以達成目標？','如何評鑑目標是否已達成？'],ans:'B',
+ exp:'Tyler《課程與教學的基本原理》四問題：(1)學校應達成哪些目標？(2)提供哪些教育經驗？(3)如何組織這些經驗？(4)如何評鑑？'},
+{id:25,s:0,year:'113',q:'盧梭（Rousseau）「自然主義教育」最強調？',
+ opts:['系統化學科知識的傳授','讓兒童按照自然本性自由發展，遠離文明社會的汙染','以宗教道德培育為核心','強調職業技能的訓練'],ans:'B',
+ exp:'盧梭在《愛彌兒》中主張教育應順應兒童的自然天性，讓兒童在自然環境中自由發展，反對成人強加人為干預。'},
+{id:26,s:0,year:'113',q:'伊利奇（Illich）在《非學校化社會》中最主要的主張為？',
+ opts:['強化學校教育的功能','廢除學校制度，建立自由學習網絡','以宗教取代世俗教育','以市場機制改革教育'],ans:'B',
+ exp:'伊利奇認為傳統學校壓抑真正的學習，主張廢除學校制度，建立「學習網絡（Learning Webs）」，讓人們自由尋找學習資源。'},
+{id:27,s:0,year:'113',q:'波普爾（Popper）否證主義（Falsificationism）主張科學理論的特徵為何？',
+ opts:['科學知識必須能被驗證為真','科學理論的特徵在於可被反駁（否證），而非被證實','知識源自純粹理性推論','所有知識都是相對的'],ans:'B',
+ exp:'波普爾認為科學理論不能被最終「證實」，但可以被「否證」；科學的特徵在於其可否證性（falsifiability）。'},
+{id:28,s:0,year:'110',q:'布魯姆（Bloom）認知領域教育目標由低至高排列，最高層次為？',
+ opts:['理解（Comprehension）','應用（Application）','分析（Analysis）','創造（Create）'],ans:'D',
+ exp:'布魯姆認知目標修訂版六層次（由低至高）：記憶→理解→應用→分析→評鑑→創造。創造（整合產出新事物）是最高層次。'},
+{id:29,s:0,year:'109',q:'赫爾巴特（Herbart）教學四段論中，正確的順序為？',
+ opts:['明瞭→聯絡→系統→方法','聯絡→明瞭→方法→系統','方法→系統→聯絡→明瞭','系統→方法→明瞭→聯絡'],ans:'A',
+ exp:'赫爾巴特教學四段論：明瞭（清楚呈現新教材）→聯絡（連結舊有知識）→系統（整理歸納）→方法（應用練習）。'},
+{id:30,s:0,year:'112',q:'「潛在課程」與「空白課程（Null Curriculum）」的主要差異為何？',
+ opts:['潛在課程是主動設計的，空白課程是意外習得的','潛在課程是隱性習得的，空白課程是刻意不教、被排除在外的知識','兩者均指正式課程以外的學習內容，無本質差異','空白課程是隱性的，潛在課程是顯性的'],ans:'B',
+ exp:'潛在課程：學生隱性習得的非計劃內容；空白課程（Eisner）：學校刻意不教或被排除、忽略的知識與技能。'},
+
+// ======================================================================
+// 課程教學與評量
+// ======================================================================
+{id:101,s:1,year:'109',q:'多元智能評量最能體現哪項核心精神？',
+ opts:['以單一紙筆測驗進行標準化評量','在真實生活及學習情境下進行多元方式評量','以智力商數（IQ）為主要評量工具','集中在認知領域的量化評分'],ans:'B',
+ exp:'多元智能評量強調在真實、有意義的情境中評量，採用多元方式（實作、作品集、觀察等），而非僅靠紙筆測驗。'},
+{id:102,s:1,year:'109',q:'「嵌入式學習（Embedded Learning）」的核心概念為何？',
+ opts:['在特定學習室進行高強度集中教學','將學習目標融入幼兒自然發生的日常生活例行作息中','以教師全程主導的正式教學為主','以電腦輔助作為學習核心工具'],ans:'B',
+ exp:'嵌入式學習是將個別化教育目標自然地融入日常例行作息和活動中，是現代幼兒特殊教育的重要教學策略。'},
+{id:103,s:1,year:'109',q:'蒙特梭利（Montessori）教學法的最主要特色為？',
+ opts:['教師主導所有學習活動','強調兒童能自我指導學習，教師為引導者','以標準化課程和固定進度為核心','著重競爭與外在激勵'],ans:'B',
+ exp:'蒙特梭利教學強調兒童是有能力的主動學習者，教師（引導者）提供適齡的感官教材，讓兒童按照自己的節奏自主探索。'},
+{id:104,s:1,year:'109',q:'高瞻（High Scope）課程每日例行作息中的核心循環為？',
+ opts:['分組教學→自由活動→全班討論','計畫時間→工作時間→回顧時間','故事時間→美勞→戶外活動','晨圈→工作角→午睡'],ans:'B',
+ exp:'高瞻課程以「計畫（Plan）→工作（Do）→回顧（Review）」三段式循環為每日核心，培育幼兒主動學習與自我調節能力。'},
+{id:105,s:1,year:'109',q:'瑞吉歐（Reggio Emilia）教育取向最大的特色為何？',
+ opts:['以標準化課程與固定主題為主','視幼兒為有能力、有創造力的學習主體，課程依兒童興趣生成','強調教師的絕對權威與指導角色','以宗教信仰為課程設計核心'],ans:'B',
+ exp:'瑞吉歐教育取向視幼兒為強壯、有能力、有韌性的學習者，強調方案教學、記錄（Documentation）和社區參與。'},
+{id:106,s:1,year:'109',q:'傅斯特（Frost）將遊戲場分為哪四種類型？',
+ opts:['室內場、室外場、自然場、人工場','傳統遊戲場、現代遊戲場、冒險遊戲場、創意遊戲場','靜態場、動態場、混合場、特殊場','教育場、娛樂場、治療場、發展場'],ans:'B',
+ exp:'傅斯特（Frost）遊戲場四類型：傳統遊戲場（固定器材）、現代遊戲場（多功能設計）、冒險遊戲場（自然挑戰）、創意遊戲場（開放素材）。'},
+{id:107,s:1,year:'109',q:'訊息處理理論（Information Processing）中，「感官記憶（Sensory Memory）」的主要特徵為何？',
+ opts:['容量大但保存時間極短（約0.5-3秒）','容量小但可長久保存','需要主動複誦才能維持','與長期記憶直接連結'],ans:'A',
+ exp:'感官記憶（Sensory Memory）是訊息進入認知系統的第一個儲存，容量大但保持時間極短（視覺約0.5秒，聽覺約3秒），未被注意則迅速消逝。'},
+{id:108,s:1,year:'110',q:'「低結構性材料」在幼兒遊戲中的最主要價值為？',
+ opts:['有固定玩法，能訓練正確操作能力','可以多種方式自由使用，能激發創造力與想像力','必須按照說明書使用，安全性高','只適合室內使用，方便清潔管理'],ans:'B',
+ exp:'低結構性材料（如積木、沙、黏土、紙箱）無固定用途，幼兒可以多元方式使用，高度刺激創造力、想像力和問題解決能力。'},
+{id:109,s:1,year:'110',q:'華德福（Waldorf）教育最強調的核心理念為？',
+ opts:['認知發展為最優先目標','整合頭（思考）、心（情感）、手（行動）的全人發展','以學業成績為主要評量標準','強調早期讀寫算的系統訓練'],ans:'B',
+ exp:'華德福教育（Rudolf Steiner）強調全人教育，整合頭腦（認知）、心靈（情感藝術）、雙手（實作技能）三面向，依兒童發展階段設計課程。'},
+{id:110,s:1,year:'111',q:'依我國《幼兒教育及照顧法》，幼兒園教保活動課程大綱涵蓋幾大領域？',
+ opts:['四大領域','五大領域','六大領域','八大領域'],ans:'C',
+ exp:'幼兒園教保活動課程大綱六大領域：身體動作與健康、認知、語文、社會、情緒、美感。'},
+{id:111,s:1,year:'111',q:'「鷹架（Scaffolding）」教學策略最主要源自哪位學者的理論基礎？',
+ opts:['皮亞傑（Piaget）','班都拉（Bandura）','維高斯基（Vygotsky）','斯金納（Skinner）'],ans:'C',
+ exp:'鷹架教學源自維高斯基的近側發展區（ZPD）概念，指教師提供臨時支持協助學習者完成稍超出其能力的任務。'},
+{id:112,s:1,year:'111',q:'「幼兒美感領域」課程大綱中的三個學習面向為何？',
+ opts:['欣賞、模仿、創作','探索與覺察、表現與創作、回應與賞析','感受、表達、評鑑','觀察、分析、應用'],ans:'B',
+ exp:'幼兒園美感領域三個學習面向：探索與覺察（對美的感知）、表現與創作（創意表達）、回應與賞析（欣賞與評析）。'},
+{id:113,s:1,year:'112',q:'「真實性評量（Authentic Assessment）」的最大特色為？',
+ opts:['以標準化測驗比較學生間差異','在真實或模擬真實的情境中評量學生運用知識的能力','只評量學生的記憶與背誦能力','採用匿名方式進行評量'],ans:'B',
+ exp:'真實性評量強調在接近真實生活的情境中，評量學生統整運用知識解決問題的能力，如實作評量、檔案評量、表演評量等。'},
+{id:114,s:1,year:'112',q:'「合作學習（Cooperative Learning）」與一般小組學習最主要的差異為？',
+ opts:['合作學習人數較多','強調個人責任、積極互賴與面對面互動等核心要素','合作學習僅適用於高年級學生','合作學習不需要教師介入'],ans:'B',
+ exp:'合作學習（Johnson & Johnson）五要素：積極互賴、個別責任、面對面互動、社交技巧、團體歷程，有別於僅分組而無結構設計的小組學習。'},
+{id:115,s:1,year:'112',q:'「編序教學法（Programmed Instruction）」的理論基礎主要來自哪位學者？',
+ opts:['布魯納（Bruner）','維高斯基（Vygotsky）','斯金納（Skinner）','杜威（Dewey）'],ans:'C',
+ exp:'編序教學法（Programmed Instruction）由斯金納（Skinner）依據操作制約原理發展，將教材分割成小步驟，學習者依序逐步學習並即時獲得回饋。'},
+{id:116,s:1,year:'113',q:'「方案教學（Project Approach）」在課程設計上最主要的特色為？',
+ opts:['由教師事先規劃所有學習活動','從兒童生活中有意義的主題出發，深入探究並統整各領域知識','以競試成績決定方案的方向','以固定時間表進行分科教學'],ans:'B',
+ exp:'方案教學（Katz & Chard）強調從兒童真實生活的問題或主題出發，深入探究並整合認知、社會、情感等各領域學習。'},
+{id:117,s:1,year:'113',q:'有關幼兒園角落（學習區）設置的原則，下列何者正確？',
+ opts:['角落應以靜態活動為主，避免幼兒嘈雜','角落應能讓幼兒自主選擇，提供多樣化的探索材料','角落活動僅適合全班一起進行','角落必須每天更換材料，避免幼兒重複玩'],ans:'B',
+ exp:'學習區（角落）設置原則：提供多樣化材料讓幼兒自主探索、選擇，空間安排需考量動靜分區、幼兒行走動線及安全性。'},
+{id:118,s:1,year:'110',q:'高瞻（HighScope）課程的「主動學習輪」，其核心組成不包含下列哪項？',
+ opts:['每日作息','成人幼兒互動','學習環境','標準化考試'],ans:'D',
+ exp:'高瞻課程主動學習輪的核心：每日作息（包含計畫─工作─回顧）、成人幼兒互動、學習環境（材料與空間）、評量（幼兒評量）。'},
+{id:119,s:1,year:'111',q:'「詮釋互動教學法（Hermeneutic Dialogue）」最強調的是？',
+ opts:['教師單向傳遞正確答案','師生透過對話共同建構對文本與世界的意義理解','以行為強化建立學習習慣','以電子媒體取代傳統師生對話'],ans:'B',
+ exp:'詮釋互動教學法強調透過師生對話、共同詮釋文本意義，學習者主動參與意義建構，而非被動接受教師解釋。'},
+{id:120,s:1,year:'112',q:'依《幼兒教育及照顧法》，幼兒園應提供幼兒每天至少多少時間的室內活動空間？每位幼兒室內活動空間不得小於多少？',
+ opts:['不得小於一平方公尺','不得小於一‧五平方公尺','不得小於二平方公尺','不得小於三平方公尺'],ans:'C',
+ exp:'依幼兒教育及照顧法施行細則，幼兒園每位幼兒室內活動空間（不含盥洗室、廚房等）不得小於二平方公尺。'},
+{id:121,s:1,year:'113',q:'「反偏見課程（Anti-Bias Curriculum）」最主要的目標是？',
+ opts:['只強調主流文化的認識','幫助幼兒認識多元差異並發展對偏見與歧視的批判能力','以競爭方式激勵幼兒尊重他人','避免在課程中出現任何族群相關的討論'],ans:'B',
+ exp:'反偏見課程（Derman-Sparks）目標：讓幼兒認識並接受差異（種族、性別、身體能力等），發展批判偏見和不公正的思維能力。'},
+{id:122,s:1,year:'110',q:'教師在教學活動中融入跨文化議題，幫助學生理解並尊重不同文化，此做法最符合哪種課程取向？',
+ opts:['分科課程取向','多元文化課程取向','宗教課程取向','技職課程取向'],ans:'B',
+ exp:'多元文化課程取向融入各族群的歷史、文化和觀點，幫助學生理解文化多樣性，培育跨文化理解與尊重。'},
+{id:123,s:1,year:'111',q:'約翜遜（Johnson）的積木發展七階段中，第一階段為？',
+ opts:['命名（建構圍牆）','搬運積木','平鋪（二維）','疊高（三維）'],ans:'B',
+ exp:'Johnson積木發展七階段：(1)搬運積木 (2)疊高 (3)橋樑 (4)圍牆 (5)裝飾 (6)命名 (7)表徵（建構複雜場景）。'},
+{id:124,s:1,year:'112',q:'「總結性評量（Summative Assessment）」最適合用於何種情境？',
+ opts:['教學過程中即時調整教學策略','在學習單元結束後評估學生的學習成果','診斷學生起點行為','篩選是否具備學習先備條件'],ans:'B',
+ exp:'總結性評量在教學單元或學期結束後進行，目的是評估學生的整體學習成果，如期末考、段考等。'},
+{id:125,s:1,year:'113',q:'「律動教學」在幼兒身體動作課程中，最主要的教育功能為？',
+ opts:['訓練幼兒服從指令的紀律','統整幼兒的感覺、情感與動作，促進身體覺知與創意表達','以競賽方式激勵幼兒運動','純粹作為課間休息的放鬆活動'],ans:'B',
+ exp:'律動教學將音樂、動作和情感統整，幫助幼兒發展身體覺知（body awareness）、空間感、韻律感及創意表達能力。'},
+
+// ======================================================================
+// 學習者發展與適性輔導
+// ======================================================================
+{id:201,s:2,year:'109',q:'「棉花糖測試（Marshmallow Test）」主要測量兒童的何種心理能力？',
+ opts:['語言表達能力','延遲滿足（Delayed Gratification）能力','空間推理能力','運動協調能力'],ans:'B',
+ exp:'棉花糖測試（Mischel, 1960s）測量幼兒延遲即時滿足以獲得更大回報的能力，後續研究發現此能力能預測學業成就和社會適應。'},
+{id:202,s:2,year:'109',q:'班都拉（Bandura）社會學習理論中，兒童透過觀察他人行為學習的方式稱為？',
+ opts:['古典制約（Classical Conditioning）','操作制約（Operant Conditioning）','典範學習（Observational/Modeling Learning）','頓悟學習（Insight Learning）'],ans:'C',
+ exp:'班都拉（Bandura）社會學習理論強調觀察典範（model）而習得行為，透過注意、保留、再現、動機四個歷程完成模仿學習。'},
+{id:203,s:2,year:'109',q:'G-6-PD（葡萄糖-6-磷酸去氫酶缺乏症，俗稱蠶豆症）患者應特別避免接觸？',
+ opts:['雞蛋與牛奶','蠶豆及含萘的樟腦丸','堅果與花生','乳製品'],ans:'B',
+ exp:'G-6-PD患者（蠶豆症）因缺乏保護紅血球的酵素，食用蠶豆或接觸含萘的樟腦丸、某些藥物，可能引發急性溶血性貧血。'},
+{id:204,s:2,year:'109',q:'維高斯基（Vygotsky）的「近側發展區（ZPD）」是指？',
+ opts:['兒童已能獨立完成的全部學習任務','兒童在適當協助下能達到但獨立時尚無法完成的任務範疇','完全超出兒童能力範圍的學習任務','兒童天生的智力潛能上限'],ans:'B',
+ exp:'近側發展區（ZPD）是兒童當前獨立能力與在有能力者（教師、同儕）協助下所能達到的潛在發展水準之間的差距。'},
+{id:205,s:2,year:'109',q:'依幼兒情緒發展順序，兒童約在幾個月大時出現「害羞」與「害怕」情緒？',
+ opts:['0-3個月','6-9個月','12-15個月','2歲以上'],ans:'B',
+ exp:'依情緒發展歷程：0-5個月出現滿足、驚奇；6-9個月開始出現害怕（陌生人焦慮）、害羞及憤怒；2歲後逐漸出現驕傲、罪惡感等複雜情緒。'},
+{id:206,s:2,year:'109',q:'將新知識與已有知識建立有意義連結以促進長期記憶的策略稱為？',
+ opts:['複誦策略（Rehearsal）','集中化策略（Clustering）','精緻化策略（Elaboration）','監控策略（Monitoring）'],ans:'C',
+ exp:'精緻化策略（Elaboration）：在新舊知識間建立有意義的聯結，如舉例、類比、與先備知識關聯，有助深度加工與長期記憶。'},
+{id:207,s:2,year:'109',q:'三輪車（踩踏需雙側協調）一般預期幼兒大約在幾歲能開始操作？',
+ opts:['1歲左右','2歲左右','3歲左右','5歲左右'],ans:'C',
+ exp:'幼兒約3歲時雙側協調能力發展足夠，可開始踩踏三輪車；腳踏車（需平衡感）通常在4-5歲；跳繩則約5-6歲。'},
+{id:208,s:2,year:'110',q:'「後設認知（Metacognition）」最準確的定義為？',
+ opts:['對他人認知歷程的觀察','個體對自身思考與學習歷程的認識、監控與調節能力','學科知識的掌握程度','社交情境中的認知判斷'],ans:'B',
+ exp:'後設認知（Flavell）指個體對自己認知歷程的覺察與控制，包含：了解自己知道什麼、如何學習最有效，以及監控與調整學習策略。'},
+{id:209,s:2,year:'110',q:'皮亞傑認為「可逆性（Reversibility）」思考能力主要於哪個階段形成？',
+ opts:['感覺動作期','前運思期','具體運思期','形式運思期'],ans:'C',
+ exp:'具體運思期（7-11歲）兒童獲得可逆性思考（理解操作可以還原）、去中心化及守恆概念。前運思期則缺乏可逆性。'},
+{id:210,s:2,year:'110',q:'馬斯洛（Maslow）需求層次理論的最高層次需求是？',
+ opts:['安全需求','社會歸屬需求','尊重需求','自我實現需求'],ans:'D',
+ exp:'馬斯洛需求層次由低至高：生理→安全→愛與歸屬→尊重→自我實現。只有較低層次的需求滿足後，才會追求更高層次需求。'},
+{id:211,s:2,year:'110',q:'「感覺防禦（Sensory Defensiveness）」的主要特徵為何？',
+ opts:['對感官刺激的反應明顯不足','對一般感官刺激產生過度敏感的防禦反應','無法區辨不同感官刺激的差異','感官刺激只能維持極短時間的注意'],ans:'B',
+ exp:'感覺防禦（Sensory Defensiveness）是感覺調節障礙的一種，個體對一般環境中正常的感官刺激產生不適當的強烈防禦或迴避反應。'},
+{id:212,s:2,year:'111',q:'帕頓（Parten）幼兒遊戲社會發展分類中，「聯合遊戲（Associative Play）」的特徵為？',
+ opts:['幼兒各自獨自玩耍，不與他人互動','幼兒在同一區域一起玩，有材料分享但無共同目標','幼兒共同分工合作，有共同目標與規則','幼兒只是旁觀他人遊戲'],ans:'B',
+ exp:'聯合遊戲（Associative Play）：幼兒一起玩，有互動和材料分享，但無共同目標或組織分工；不同於合作遊戲（有共同目標和規則）。'},
+{id:213,s:2,year:'111',q:'前運思期幼兒的「泛靈論（Animism）」是指？',
+ opts:['認為所有事物都是有生命的','只相信神靈存在','無法區辨動物與植物','過度相信科學解釋'],ans:'A',
+ exp:'泛靈論（Animism）是前運思期兒童的特徵之一，兒童認為無生命的物體也具有生命、情感和意志，如：太陽「累了」就要休息。'},
+{id:214,s:2,year:'112',q:'艾瑞克森（Erikson）心理社會發展論中，學齡期（6-12歲）的發展危機為？',
+ opts:['信任 vs. 不信任','主動 vs. 罪惡感','勤奮 vs. 自卑','認同 vs. 角色混淆'],ans:'C',
+ exp:'艾瑞克森八階段發展論：學齡期（6-12歲）核心危機為「勤奮 vs. 自卑」，此階段兒童透過學習技能建立能力感，若遭遇挫折則可能產生自卑。'},
+{id:215,s:2,year:'112',q:'注意力缺陷過動症（ADHD）的三大核心症狀為？',
+ opts:['學習困難、行為問題、情緒障礙','注意力不集中、過動、衝動','語言遲緩、社交困難、固著行為','焦慮、憂鬱、退縮'],ans:'B',
+ exp:'ADHD三大核心症狀：注意力不集中（Inattention）、過動（Hyperactivity）、衝動（Impulsivity），依症狀比例可分為不同亞型。'},
+{id:216,s:2,year:'113',q:'「自我調節學習（Self-Regulated Learning）」的三個核心歷程為？',
+ opts:['動機→行動→評估','計畫→監控→反思（調整）','輸入→處理→輸出','目標→獎勵→習慣'],ans:'B',
+ exp:'Zimmerman自我調節學習三階段：預先計畫（設定目標、策略）→監控表現（執行與自我觀察）→自我反思（評估與調整）。'},
+{id:217,s:2,year:'110',q:'「依附理論（Attachment Theory）」中，「安全依附（Secure Attachment）」的主要特徵為何？',
+ opts:['嬰兒完全不在意照顧者是否在場','嬰兒以照顧者為安全基地，能自由探索，照顧者離開時哭泣，回來後容易被安撫','嬰兒對照顧者表現出矛盾、不一致的反應','嬰兒迴避照顧者，照顧者返回時不予理睬'],ans:'B',
+ exp:'安全依附（Secure Attachment）嬰兒：以照顧者為安全基地，可以自由探索，照顧者離開時會哭泣，回來後能快速被安撫並恢復探索。'},
+{id:218,s:2,year:'111',q:'「守恆（Conservation）」的概念最早在皮亞傑哪個發展階段開始出現？',
+ opts:['感覺動作期','前運思期','具體運思期','形式運思期'],ans:'C',
+ exp:'守恆概念（Conservation）在具體運思期（7-11歲）發展，兒童了解物體在外形改變後，其數量、重量、體積等基本屬性不變。'},
+{id:219,s:2,year:'112',q:'氣質理論（Thomas & Chess）的九個氣質向度中，哪一項描述的是兒童的「活動量」？',
+ opts:['指兒童在清醒時主動活動的頻率與強度','指兒童對新事物的初步反應（趨近或退縮）','指兒童維持注意力的時間長短','指兒童情緒反應的強烈程度'],ans:'A',
+ exp:'Thomas & Chess氣質九向度之「活動量（Activity Level）」：指兒童在清醒時主動身體活動的頻率，有些兒童天生活動量大，有些則較安靜。'},
+{id:220,s:2,year:'113',q:'幼兒「獨語（Private Speech）」的發展意義為何？',
+ opts:['表示幼兒有語言發展遲緩的問題','是幼兒自我調節思考與行動的重要工具，有助於問題解決','表示幼兒過度自我中心，需要糾正','僅是無意義的聲音模仿'],ans:'B',
+ exp:'維高斯基認為獨語（Private Speech）是幼兒將社會語言內化為自我調節工具的歷程，有助於引導自身思考和行為，最終內化為無聲的內在語言。'},
+{id:221,s:2,year:'110',q:'「威權式（Authoritative）教養方式」的特徵為何？',
+ opts:['高要求、低回應（嚴格管教但缺乏溫暖）','高要求、高回應（設定明確期望並給予溫暖支持）','低要求、高回應（溺愛放縱）','低要求、低回應（忽略型）'],ans:'B',
+ exp:'威權式（Authoritative，又稱民主式）教養：對子女有高期望和規則，同時給予溫暖、解釋規則原因並尊重子女意見，研究顯示此風格對兒童發展最有利。'},
+{id:222,s:2,year:'111',q:'「精緻化詢問（Elaborative Interrogation）」學習策略的核心是？',
+ opts:['反覆朗讀課文直到完全背誦','針對學習內容提出「為什麼？」的問題，主動連結新舊知識','將學習內容畫成心智圖','與同學討論課文並分享重點'],ans:'B',
+ exp:'精緻化詢問策略（Elaborative Interrogation）：學習者對新訊息主動詢問「為什麼這是真的？」，激發對已有知識的搜尋和連結，有助深度理解和記憶。'},
+{id:223,s:2,year:'112',q:'「親社會行為（Prosocial Behavior）」最符合的定義為？',
+ opts:['為了獲得外在獎賞而幫助他人','自願的、有益於他人或社會的行為，如分享、合作、安慰','遵從他人命令的順從行為','為避免懲罰而假裝幫助他人'],ans:'B',
+ exp:'親社會行為（Prosocial Behavior）：個體自願做出的有益於他人或社會的行為，包括分享、合作、安慰、救助等，通常伴隨同理心發展。'},
+{id:224,s:2,year:'113',q:'幼兒「性別認同（Gender Identity）」的發展，通常在幾歲時穩固？',
+ opts:['1歲以前','約2-3歲開始，6-7歲時穩固（性別恆常性）','青春期才完全確立','完全由環境決定，無固定時間'],ans:'B',
+ exp:'幼兒約在2歲開始能辨別性別，3歲能正確說出自己的性別，約6-7歲時發展出「性別恆常性（Gender Constancy）」，理解性別不會隨外表改變而改變。'},
+{id:225,s:2,year:'109',q:'柯爾（Kohl）的「集中化（Chunking）」記憶策略是指？',
+ opts:['反覆重複訊息直到記住','將相關記憶材料依類別或特性分組，減少記憶負擔','將資訊圖像化以利記憶','製作詳細筆記以備複習'],ans:'B',
+ exp:'集中化（Chunking）：將記憶材料依照類別或特性分組歸類，可增加短期記憶的容量並有助長期記憶的組織與提取。'},
+
+// ======================================================================
+// 國語文能力測驗
+// ======================================================================
+{id:301,s:3,year:'109',q:'「夏至」節氣約在每年何時？',
+ opts:['6月6日前後','6月21日前後','7月6日前後','7月23日前後'],ans:'B',
+ exp:'夏至（二十四節氣之一）約在每年公曆6月21日前後，是北半球一年中白晝最長的一天。'},
+{id:302,s:3,year:'109',q:'下列「眉目、耳目、口舌、手足」四詞語的解釋，何者有誤？',
+ opts:['眉目：事情的大方向、輪廓或頭緒','耳目：暗中替人刺探消息的人','口舌：指單純的言語表達，不含是非爭議','手足：兄弟姊妹'],ans:'C',
+ exp:'「口舌」通常指言語上的爭執或是非口角，如「惹出口舌之禍」，並非單純的言語表達，故C的解釋有誤。'},
+{id:303,s:3,year:'110',q:'「秦時明月漢時關」運用了哪種修辭技巧？',
+ opts:['誇飾','互文','排比','對偶'],ans:'B',
+ exp:'「秦時明月漢時關」為互文（互文見義）修辭，應理解為「秦漢時期的明月照耀著秦漢時期的邊關」，兩句內容相互補充說明。'},
+{id:304,s:3,year:'110',q:'「不識廬山真面目，只緣身在此山中」出自何人之作？',
+ opts:['李白','杜甫','蘇軾','白居易'],ans:'C',
+ exp:'此詩句出自宋代蘇軾的《題西林壁》，借觀廬山感悟哲理：當局者迷，旁觀者清。'},
+{id:305,s:3,year:'110',q:'「簇新」的意思與哪個詞語最接近？',
+ opts:['全新、嶄新','陳舊、老舊','整齊、乾淨','複雜、繁瑣'],ans:'A',
+ exp:'「簇新」表示非常新、嶄新的意思，如「這件衣服還是簇新的」，與「全新」、「嶄新」意思相近。'},
+{id:306,s:3,year:'111',q:'「格物致知」出自哪部儒家典籍？',
+ opts:['《論語》','《孟子》','《大學》','《中庸》'],ans:'C',
+ exp:'「格物致知」出自《禮記・大學》，意為透過探究事物的原理來獲得知識，是儒家八目之首。'},
+{id:307,s:3,year:'111',q:'「春風又綠江南岸」中，「綠」字的特殊用法為？',
+ opts:['形容詞','名詞','形容詞作動詞（使動用法）','數量詞'],ans:'C',
+ exp:'「春風又綠江南岸」中「綠」原為形容詞，此處作動詞（使動用法），意為「使江南岸變綠」，是王安石反覆推敲後的著名用字。'},
+{id:308,s:3,year:'112',q:'「乾坤大挪移」中「乾坤」比喻的是？',
+ opts:['春秋兩季','天地、宇宙','金木水火土五行','君臣關係'],ans:'B',
+ exp:'「乾坤」在中文傳統中代表天（乾）和地（坤），合指天地或宇宙，「乾坤大挪移」即為天地大翻轉之意。'},
+{id:309,s:3,year:'112',q:'「杞人憂天」這個成語比喻何種情況？',
+ opts:['擔心事情的後果因此謹慎行事','為根本不可能發生或不必要的事情白白憂慮','憂慮未來沒有充足的準備','心存警戒，防患未然'],ans:'B',
+ exp:'「杞人憂天」出自《列子・天瑞》，比喻庸人自擾，為不可能發生的事或不必要的問題徒自憂愁。'},
+{id:310,s:3,year:'113',q:'「鳳頭、豬肚、豹尾」是指作文的哪三個部分？',
+ opts:['題目、段落、結尾','開頭、中間（主體）、結尾','起、承、轉','序、本、跋'],ans:'C',
+ exp:'「鳳頭豬肚豹尾」是古人評文的三段論：鳳頭（開頭精彩吸引人）、豬肚（中段豐實飽滿）、豹尾（結尾有力、短促）。'},
+{id:311,s:3,year:'113',q:'「齊王好竽，處士三百人」出自何典故，說明的道理為？',
+ opts:['做事需專心，不可一心二用','上位者的喜好會吸引迎合者趨之若鶩','政府官員應該選才任能','讀書要廣博，不可偏廢'],ans:'B',
+ exp:'此典故出自《韓非子》，說明齊宣王喜歡聽竽合奏，導致南郭處士濫竽充數；比喻上位者的喜好形成風氣，吸引投其所好者。'},
+{id:312,s:3,year:'111',q:'「家」字在中文演變中，其字形構成本義為何？',
+ opts:['指城牆內的房屋','屋頂下養豬，表示有家畜才算安居的家','代表族群聚居的部落','指家族祭祀的廟宇'],ans:'B',
+ exp:'「家」字從字形構造看：上部「宀」代表屋頂，下部「豕（豬）」代表牲畜，古代有屋且能養豬即有家，反映古代農業社會的安居概念。'},
+{id:313,s:3,year:'112',q:'「一語中的」的「的」字發音為？',
+ opts:['ㄉㄜ（助詞）','ㄉㄧˋ（目標）','ㄉㄧˊ（真正的）','ㄉㄧ（射的）'],ans:'B',
+ exp:'「一語中的」的「的」讀作ㄉㄧˋ，意思是目標、要害，全句意為「一句話就說中了要點」。'},
+{id:314,s:3,year:'109',q:'「依依不捨」這個成語的情感色彩為？',
+ opts:['因貪戀財物而不願放棄','離別時的深切眷戀與不捨','對工作的熱情與執著','對自然景色的深深喜愛'],ans:'B',
+ exp:'「依依不捨」形容離別時心中的深切眷戀，捨不得分離的感情，通常用於人與人、人與地的離別情境。'},
+{id:315,s:3,year:'110',q:'閱讀文章時，「推論理解」與「字義理解」的主要差異在於？',
+ opts:['字義理解需要背誦，推論理解不需要','推論理解需讀者整合文本訊息與先備知識，超越字面意義做出推斷','字義理解是高階能力，推論理解是基礎能力','推論理解只適用於文學文章，字義理解適用所有文章'],ans:'B',
+ exp:'字義理解是直接從文字表面獲得訊息；推論理解則需讀者整合文本線索與先備知識，做出超越字面的判斷與詮釋。'},
+{id:316,s:3,year:'111',q:'「無遮吾居」中，「遮」的意思是？',
+ opts:['裝飾','遮蔽、阻擋','增加','堅固'],ans:'B',
+ exp:'「無遮吾居」意為沒有遮蔽物的居所，「遮」在此指遮蔽、阻擋之意。'},
+{id:317,s:3,year:'112',q:'「廉頗老矣，尚能飯否」出自《史記》哪位人物的故事，所表達的情感是？',
+ opts:['表示廉頗年老力衰，確實不宜出征','廉頗雖老，仍希望報效國家，但擔憂不被重用的壯志未酬之情','廉頗因年紀大而主動請辭的謙遜','廉頗對敵軍的輕蔑之情'],ans:'B',
+ exp:'此句出自辛棄疾《永遇樂・京口北固亭懷古》，以廉頗自比，表達自己雖年老卻仍希望為國效力，卻擔憂不被朝廷重用的壯志難酬之情。'},
+{id:318,s:3,year:'113',q:'「明明白白」使用了哪種構詞方式？',
+ opts:['疊音（AABB）','疊字（ABAB）','ABAB型','單純詞'],ans:'A',
+ exp:'「明明白白」屬於AABB型疊音詞，由「明明」+「白白」兩組疊音詞組合而成，在語感上有加強語氣的效果。'},
+{id:319,s:3,year:'110',q:'「吞雲吐霧」這個成語現代常用來形容什麼行為？',
+ opts:['登山時看到雲霧繚繞的景色','吸煙或吸食有害物質','變魔術的神奇表演','大聲說話且口沫橫飛'],ans:'B',
+ exp:'「吞雲吐霧」原形容仙人或龍的神奇能力，現代口語中常用來形容大口吸煙、口吐煙霧的行為。'},
+{id:320,s:3,year:'113',q:'下列哪組詞語的詞義關係屬於「反義詞」？',
+ opts:['聰明—智慧','勤勞—懶惰','開心—高興','堅強—剛毅'],ans:'B',
+ exp:'「勤勞」與「懶惰」意義相反，是一組反義詞（相反詞）；A、C、D組均為近義詞的關係。'},
+{id:321,s:3,year:'112',q:'古代科舉考試中，「進士及第」指通過哪一級考試？',
+ opts:['鄉試','會試','殿試','府試'],ans:'C',
+ exp:'古代科舉考試分為院試→鄉試（舉人）→會試（貢士）→殿試（進士）四級，「進士及第」指通過最高級的殿試，由皇帝親自考核。'},
+{id:322,s:3,year:'111',q:'「公欲善其事，必先利其器」中，「利其器」的「利」字用法為？',
+ opts:['形容詞（鋒利的）','名詞（好處）','動詞（使……鋒利，使動用法）','副詞（很）'],ans:'C',
+ exp:'「利其器」中「利」為形容詞使動用法，意為「使工具鋒利（變得好用）」，全句意指：工匠要做好工作，先要磨利工具。'}
+];
+
+// =====================================================================
+//  STATE
+// =====================================================================
+let currentUser = null;
+let currentSubjectIdx = -1;
+let examQuestions = [];
+let userAnswers = {};
+let currentQIdx = 0;
+let timerInterval = null;
+let timeLeft = 20 * 60;
+let examSubmitted = false;
+
+// =====================================================================
+//  STORAGE
+// =====================================================================
+function getRecords(){try{return JSON.parse(localStorage.getItem('examRecords2')||'[]');}catch(e){return[];}}
+function saveRecord(r){const a=getRecords();a.push(r);localStorage.setItem('examRecords2',JSON.stringify(a));}
+
+// =====================================================================
+//  LOGIN / NAV
+// =====================================================================
+function doLogin(){
+  const cls=document.getElementById('classInput').value.trim();
+  const nick=document.getElementById('nicknameInput').value.trim();
+  if(!cls||!nick){alert('請填寫班級與匿稱！');return;}
+  currentUser={class:cls,nickname:nick};
+  updateTopBar();
+  showHome();
+}
+function updateTopBar(){
+  if(currentUser)document.getElementById('topUserInfo').textContent=`${currentUser.class} ∣ ${currentUser.nickname}`;
+}
+function changeUser(){
+  currentUser=null;
+  document.getElementById('classInput').value='';
+  document.getElementById('nicknameInput').value='';
+  document.getElementById('topUserInfo').textContent='';
+  showPage('loginPage');
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showHome(){
+  const recs=getRecords();
+  const mine=recs.filter(r=>r.nickname===currentUser.nickname&&r.class===currentUser.class);
+  document.getElementById('welcomeText').textContent=`歡迎，${currentUser.nickname}！`;
+  document.getElementById('totalAttempts').textContent=mine.length;
+  showPage('homePage');
+}
+function showSubjectSelect(){
+  // Update counts
+  SUBJECTS.forEach((_,i)=>{
+    const cnt=QUESTIONS.filter(q=>q.s===i).length;
+    document.getElementById('cnt'+i).textContent=`題庫共 ${cnt} 題`;
+  });
+  showPage('subjectPage');
+}
+
+// =====================================================================
+//  EXAM
+// =====================================================================
+function startExam(subjIdx){
+  currentSubjectIdx=subjIdx;
+  const pool=QUESTIONS.filter(q=>q.s===subjIdx);
+  if(pool.length<20){alert('此考科題目數量不足20題！');return;}
+  const shuffled=[...pool].sort(()=>Math.random()-.5);
+  examQuestions=shuffled.slice(0,20);
+  userAnswers={};currentQIdx=0;examSubmitted=false;timeLeft=20*60;
+  document.getElementById('examSubjectBadge').textContent=SUBJECTS[subjIdx];
+  showPage('examPage');
+  buildDots();renderQ();startTimer();
+}
+function startTimer(){
+  clearInterval(timerInterval);updateTimerDisplay();
+  timerInterval=setInterval(()=>{timeLeft--;updateTimerDisplay();
+    if(timeLeft<=0){clearInterval(timerInterval);document.getElementById('timeupModal').classList.add('open');}
+  },1000);
+}
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s=(timeLeft%60).toString().padStart(2,'0');
+  const box=document.getElementById('timerBox');
+  const disp=document.getElementById('timerDisplay');
+  disp.textContent=`${m}:${s}`;
+  box.className='timer-box';
+  if(timeLeft<=60)box.classList.add('danger');
+  else if(timeLeft<=300)box.classList.add('warning');
+}
+function buildDots(){
+  const c=document.getElementById('questionDots');c.innerHTML='';
+  examQuestions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='q-dot'+(i===0?' current':'');
+    d.textContent=i+1;d.id=`dot-${i}`;d.onclick=()=>jumpTo(i);c.appendChild(d);
+  });
+}
+function updateDots(){
+  examQuestions.forEach((_,i)=>{
+    const d=document.getElementById(`dot-${i}`);if(!d)return;
+    d.className='q-dot';
+    if(userAnswers[i]!==undefined)d.classList.add('answered');
+    if(i===currentQIdx)d.classList.add('current');
+  });
+}
+function renderQ(){
+  const q=examQuestions[currentQIdx];
+  document.getElementById('progressInfo').textContent=`第 ${currentQIdx+1} 題 / 共 20 題`;
+  document.getElementById('progressFill').style.width=`${((currentQIdx+1)/20)*100}%`;
+  document.getElementById('qSubject').textContent=`${SUBJECTS[q.s]} ∣ ${q.year}年`;
+  document.getElementById('qText').textContent=q.q;
+  const oc=document.getElementById('qOptions');oc.innerHTML='';
+  ['A','B','C','D'].forEach((letter,idx)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn'+(userAnswers[currentQIdx]===letter?' selected':'');
+    const ls=document.createElement('span');ls.className='option-letter';ls.textContent=letter;
+    const ts=document.createElement('span');ts.textContent=q.opts[idx];
+    btn.appendChild(ls);btn.appendChild(ts);btn.onclick=()=>selectAns(letter);
+    oc.appendChild(btn);
+  });
+  document.getElementById('prevBtn').disabled=currentQIdx===0;
+  document.getElementById('nextBtn').disabled=currentQIdx===19;
+  updateDots();
+}
+function selectAns(letter){if(examSubmitted)return;userAnswers[currentQIdx]=letter;renderQ();}
+function goQ(dir){const n=currentQIdx+dir;if(n<0||n>=20)return;currentQIdx=n;renderQ();}
+function jumpTo(idx){currentQIdx=idx;renderQ();}
+function confirmSubmit(){
+  const answered=Object.keys(userAnswers).length;
+  const unanswered=20-answered;
+  let msg=`您已作答 ${answered} 題`;
+  if(unanswered>0)msg+=`，尚有 ${unanswered} 題未作答。\n提交後無法修改，確定嗎？`;
+  else msg+='，全部題目均已作答。\n確定要提交答案嗎？';
+  document.getElementById('submitModalMsg').textContent=msg;
+  document.getElementById('submitModal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('submitModal').classList.remove('open');
+}
+function doSubmit(){
+  document.getElementById('submitModal').classList.remove('open');
+  document.getElementById('timeupModal').classList.remove('open');
+  submitExam();
+}
+function submitExam(){
+  clearInterval(timerInterval);examSubmitted=true;
+  let correct=0;
+  examQuestions.forEach((q,i)=>{if(userAnswers[i]===q.ans)correct++;});
+  const pct=Math.round((correct/20)*100);
+  const record={
+    class:currentUser.class,nickname:currentUser.nickname,
+    subject:SUBJECTS[currentSubjectIdx],subjectIdx:currentSubjectIdx,
+    score:correct,percentage:pct,date:new Date().toLocaleString('zh-TW'),
+    questions:examQuestions.map((q,i)=>({
+      subject:SUBJECTS[q.s],year:q.year,question:q.q,options:q.opts,
+      correct:q.ans,userAns:userAnswers[i]||'未作答',explanation:q.exp
+    }))
+  };
+  saveRecord(record);showResults(record);
+}
+
+// =====================================================================
+//  RESULTS
+// =====================================================================
+function showResults(record){
+  const pct=record.percentage;
+  document.getElementById('scoreNum').textContent=record.score;
+  document.getElementById('scorePct').textContent=pct+'%';
+  let grade=pct>=90?'🏆 優秀':pct>=80?'🌟 良好':pct>=70?'✅ 及格':pct>=60?'📘 加油':'💪 繼續努力';
+  document.getElementById('gradeLabel').textContent=grade;
+  document.getElementById('resultSubjectLabel').textContent=`考科：${record.subject}`;
+  document.getElementById('wrongList').classList.remove('visible');
+  document.getElementById('wrongList').innerHTML='';
+  showPage('resultsPage');
+}
+function showWrongAnswers(){
+  const recs=getRecords();const last=recs[recs.length-1];if(!last)return;
+  const wl=document.getElementById('wrongList');wl.innerHTML='';
+  const wrongs=last.questions.filter(q=>q.userAns!==q.correct);
+  if(wrongs.length===0){
+    wl.innerHTML='<div class="empty-state"><div class="icon">🎉</div><p>恭喜！全部答對，沒有錯誤題目。</p></div>';
+    wl.classList.add('visible');return;
+  }
+  wrongs.forEach((q,idx)=>{
+    const div=document.createElement('div');div.className='wrong-item';
+    const letters=['A','B','C','D'];
+    const cText=q.options[letters.indexOf(q.correct)]||q.correct;
+    const uText=q.userAns!=='未作答'?(q.options[letters.indexOf(q.userAns)]||q.userAns):'未作答';
+    div.innerHTML=`<div class="q-num">❌ 第 ${idx+1} 題（${q.subject} ${q.year}年）</div>
+      <div class="q-text">${q.question}</div>
+      <div class="answer-row">
+        <span class="answer-badge my-ans">您的答案：${q.userAns}. ${uText}</span>
+        <span class="answer-badge correct-ans">正確答案：${q.correct}. ${cText}</span>
+      </div>
+      <div class="explanation">💡 ${q.explanation}</div>`;
+    wl.appendChild(div);
+  });
+  wl.classList.add('visible');wl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// =====================================================================
+//  HISTORY
+// =====================================================================
+let historySubjectFilter = -1; // -1 = all
+function showHistory(){
+  historySubjectFilter=-1;
+  renderHistoryTabs();renderHistoryContent();showPage('historyPage');
+}
+function renderHistoryTabs(){
+  const tc=document.getElementById('historyTabs');tc.innerHTML='';
+  const tabs=[{label:'全部科目',val:-1},...SUBJECTS.map((s,i)=>({label:s,val:i}))];
+  tabs.forEach(t=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(historySubjectFilter===t.val?' active':'');
+    btn.textContent=t.label;btn.onclick=()=>{historySubjectFilter=t.val;renderHistoryTabs();renderHistoryContent();};
+    tc.appendChild(btn);
+  });
+}
+function renderHistoryContent(){
+  const recs=getRecords();
+  let mine=recs.filter(r=>r.nickname===currentUser.nickname&&r.class===currentUser.class);
+  if(historySubjectFilter>=0)mine=mine.filter(r=>r.subjectIdx===historySubjectFilter);
+  mine=mine.slice().reverse();
+  const c=document.getElementById('historyContent');
+  if(mine.length===0){c.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>尚無此科目的作答紀錄</p></div>';return;}
+  const avg=Math.round(mine.reduce((a,r)=>a+r.percentage,0)/mine.length);
+  const best=Math.max(...mine.map(r=>r.percentage));
+  let html=`<div class="stat-cards">
+    <div class="stat-card"><div class="stat-num" style="color:var(--primary)">${mine.length}</div><div class="stat-label">總作答次數</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)">${best}%</div><div class="stat-label">最高分</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--success)">${avg}%</div><div class="stat-label">平均分</div></div>
+  </div>
+  <table class="history-table"><thead><tr><th>#</th><th>考科</th><th>日期</th><th>得分</th><th>正確率</th></tr></thead><tbody>`;
+  mine.forEach((r,i)=>{
+    const pc=r.percentage>=80?'high':r.percentage>=60?'mid':'low';
+    html+=`<tr><td>${mine.length-i}</td><td>${r.subject||'—'}</td><td>${r.date}</td><td>${r.score}/20</td><td><span class="score-pill ${pc}">${r.percentage}%</span></td></tr>`;
+  });
+  html+='</tbody></table>';c.innerHTML=html;
+}
+
+// =====================================================================
+//  LEADERBOARD
+// =====================================================================
+let lbSubjectFilter = 0;
+function showLeaderboard(){
+  lbSubjectFilter=0;renderLbTabs();renderLbContent();showPage('leaderboardPage');
+}
+function renderLbTabs(){
+  const tc=document.getElementById('lbTabs');tc.innerHTML='';
+  SUBJECTS.forEach((s,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn'+(lbSubjectFilter===i?' active':'');
+    btn.textContent=s;btn.onclick=()=>{lbSubjectFilter=i;renderLbTabs();renderLbContent();};
+    tc.appendChild(btn);
+  });
+}
+function renderLbContent(){
+  const recs=getRecords().filter(r=>r.subjectIdx===lbSubjectFilter);
+  const c=document.getElementById('leaderboardContent');
+  if(recs.length===0){c.innerHTML='<div class="empty-state"><div class="icon">🏆</div><p>此考科尚無作答紀錄</p></div>';return;}
+  const userMap={};
+  recs.forEach(r=>{
+    const key=`${r.class}__${r.nickname}`;
+    if(!userMap[key])userMap[key]={class:r.class,nickname:r.nickname,best:0,total:0,count:0};
+    userMap[key].count++;userMap[key].total+=r.percentage;
+    if(r.percentage>userMap[key].best)userMap[key].best=r.percentage;
+  });
+  const users=Object.values(userMap).map(u=>({...u,avg:Math.round(u.total/u.count)}))
+    .sort((a,b)=>b.best-a.best||b.avg-a.avg);
+  let html=`<table class="history-table"><thead>
+    <tr><th>名次</th><th>班級</th><th>匿稱</th><th>最高分</th><th>平均分</th><th>作答次數</th></tr>
+  </thead><tbody>`;
+  users.forEach((u,i)=>{
+    const rank=i+1;
+    const bc=rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'rank-other';
+    const pc=u.best>=80?'high':u.best>=60?'mid':'low';
+    const isMe=currentUser&&u.nickname===currentUser.nickname&&u.class===currentUser.class;
+    const rs=isMe?'style="background:#fff3cd;"':'';
+    html+=`<tr ${rs}><td><span class="rank-badge ${bc}">${rank}</span></td>
+      <td>${u.class}</td><td>${u.nickname}${isMe?' 👈':''}</td>
+      <td><span class="score-pill ${pc}">${u.best}%</span></td>
+      <td>${u.avg}%</td><td>${u.count} 次</td></tr>`;
+  });
+  html+='</tbody></table>';c.innerHTML=html;
+}
+
+// =====================================================================
+//  INIT
+// =====================================================================
+window.onload=()=>{
+  const saved=sessionStorage.getItem('currentUser2');
+  if(saved){try{currentUser=JSON.parse(saved);updateTopBar();showHome();}catch(e){}}
+};
+document.addEventListener('visibilitychange',()=>{
+  if(currentUser)sessionStorage.setItem('currentUser2',JSON.stringify(currentUser));
+});
+</script>
+</body>
+</html>
